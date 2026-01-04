@@ -1,4 +1,4 @@
-import Image from "next/image";
+/* import Image from "next/image";
 
 export default function Home() {
   return (
@@ -62,4 +62,23 @@ export default function Home() {
       </main>
     </div>
   );
+}
+ */
+import ProductCard from "@/src/components/ProductCard"
+import { menu } from "@/src/lib/menu"
+
+export default function Home() {
+  return (
+    <main className="p-4">
+      <h1 className="text-2xl font-bold mb-4">
+        🍔 Menú del Restaurante
+      </h1>
+
+      <div className="grid gap-4">
+        {menu.map(item => (
+          <ProductCard key={item.id} item={item} />
+        ))}
+      </div>
+    </main>
+  )
 }
