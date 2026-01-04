@@ -1,22 +1,34 @@
-"use client"
+"use client";
 
-import { useCartStore } from "../store/cart.store"
+import { useCartStore } from "@/src/store/cart.store";
 
-type Props = {
-    onClick: () => void
-}
+export function CartButton({ onClick }: { onClick: () => void }) {
+    const items = useCartStore((s) => s.items);
+    const total = useCartStore((s) => s.total());
 
-export default function CartButton({ onClick }: Props) {
-    const items = useCartStore(state => state.items)
+    const totalItems = items.reduce(
+        (sum, item) => sum + item.quantity,
+        0
+    );
 
-    if (items.length === 0) return null
+    if (totalItems === 0) return null;
 
     return (
         <button
             onClick={onClick}
-            className="fixed bottom-4 right-4 bg-black text-white px-4 py-3 rounded-full shadow-lg"
+            className="
+                fixed bottom-4 left-1/2 -translate-x-1/2
+                w-[calc(100%-2rem)]
+                max-w-md
+                bg-white
+                px-4 py-3 rounded-xl
+                shadow-soft
+                flex items-center justify-between
+                font-semibold
+            "
         >
-            🛒 {items.length}
+            <span>{totalItems} items</span>
+            <span>${total.toLocaleString()}</span>
         </button>
-    )
+    );
 }

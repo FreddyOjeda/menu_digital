@@ -1,67 +1,110 @@
-"use client"
+"use client";
 
-import { useCartStore } from "../store/cart.store"
-import { buildWhatsAppMessage } from "../lib/whatsapp"
+import { useEffect } from "react";
+import { motion, useAnimation } from "framer-motion";
+import { useCartStore } from "@/src/store/cart.store";
+import { buildWhatsAppMessage, openWhatsApp } from "@/src/lib/whatsapp";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 
 type Props = {
-    open: boolean
-    onClose: () => void
-}
+    open: boolean;
+    onClose: () => void;
+};
 
-export default function CartDrawer({ open, onClose }: Props) {
-    const items = useCartStore(state => state.items)
-    const total = useCartStore(state => state.total)
-    const clear = useCartStore(state => state.clear)
+export function CartDrawer({ open, onClose }: Props) {
+    const items = useCartStore((s) => s.items);
+    const total = useCartStore((s) => s.total);
+    const controls = useAnimation();
 
-    if (!open) return null
-
-    const sendToWhatsApp = () => {
-        const message = buildWhatsAppMessage(items, total())
-        const phone = "573138179248" // ⚠️ número del restaurante
-
-        window.location.href = `https://wa.me/${phone}?text=${message}`
-
-        clear()
-    }
+    // 🔑 ESTE useEffect ES LA CLAVE
+    useEffect(() => {
+        if (open) {
+            controls.start({ y: 0 });
+        } else {
+            controls.start({ y: "100%" });
+        }
+    }, [open, controls]);
 
     return (
-        <div className="fixed inset-0 bg-black/40 z-50">
-            <div className="absolute right-0 top-0 h-full w-80 bg-white p-4">
-                <h2 className="text-xl font-bold mb-4">
-                    🛒 Tu pedido
-                </h2>
+        <>
+            {/* Overlay */}
+            <div
+                onClick={onClose}
+                className={`
+                    fixed inset-0 z-40 bg-black/50
+                    transition-opacity duration-300
+                    ${open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}
+                    `}
+            />
 
-                <div className="space-y-2">
-                    {items.map(item => (
-                        <div key={item.id} className="flex justify-between">
+            {/* Drawer */}
+            <motion.div
+                className="
+                    fixed bottom-0 left-0 right-0 z-50
+                    bg-white
+                    rounded-t-2xl
+                    p-4
+                    max-h-[80vh]
+                    overflow-y-auto
+                    "
+                initial={{ y: "100%" }}
+                animate={controls}
+                transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                drag="y"
+                dragConstraints={{ top: 0 }}
+                dragElastic={0.15}
+                onDragEnd={(_, info) => {
+                    if (info.offset.y > 120) {
+                        onClose();
+                    } else {
+                        controls.start({ y: 0 });
+                    }
+                }}
+            >
+                {/* Handle */}
+                <div className="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-3" />
+
+                <h2 className="text-lg font-bold mb-4">Tu pedido</h2>
+
+                <div className="flex flex-col gap-3">
+                    {items.map((item) => (
+                        <div key={item.id} className="flex justify-between text-sm">
                             <span>
-                                {item.name} x{item.quantity}
+                                {item.quantity} × {item.name}
                             </span>
                             <span>
-                                ${item.price * item.quantity}
+                                ${(item.price * item.quantity).toLocaleString()}
                             </span>
                         </div>
                     ))}
                 </div>
 
-                <p className="mt-4 font-bold">
-                    Total: ${total()}
-                </p>
+                <div className="border-t mt-4 pt-4 flex justify-between font-semibold">
+                    <span>Total</span>
+                    <span>${total().toLocaleString()}</span>
+                </div>
 
                 <button
-                    className="mt-4 w-full bg-green-600 text-white py-2 rounded"
-                    onClick={sendToWhatsApp}
+                    onClick={() => {
+                        const message = buildWhatsAppMessage(items, total());
+                        openWhatsApp("573138179248", message);
+                    }}
+                    className="
+                        mt-4 w-full
+                        bg-green-600
+                        text-white
+                        py-3 rounded-xl
+                        font-semibold
+                        flex items-center justify-center gap-2
+                        active:scale-95
+                        transition
+                    "
                 >
-                    Enviar pedido por WhatsApp
+                    <FontAwesomeIcon icon={faWhatsapp} size="lg" />
+                    Confirmar pedido
                 </button>
-
-                <button
-                    className="mt-2 w-full border py-2 rounded"
-                    onClick={onClose}
-                >
-                    Cerrar
-                </button>
-            </div>
-        </div>
-    )
+            </motion.div>
+        </>
+    );
 }

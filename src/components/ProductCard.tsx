@@ -1,32 +1,49 @@
-import { MenuItem } from "../lib/menu"
-import { useCartStore } from "../store/cart.store"
+"use client";
 
-type Props = {
-    item: MenuItem
-}
+import type { MenuItem } from "@/src/lib/menu";
+import { useCartStore } from "@/src/store/cart.store";
+import Image from "next/image";
 
-export default function ProductCard({ item }: Props) {
-    const addItem = useCartStore(state => state.addItem)
+export function ProductCard({ product }: { product: MenuItem }) {
+    const addItem = useCartStore((s) => s.addItem);
+
     return (
-        <div className="border rounded-lg p-4 shadow-sm">
-            <h2 className="text-lg font-semibold">
-                {item.name}
-            </h2>
+        <div className="card shadow-soft flex flex-col gap-3">
+            <div className="relative w-full h-40 rounded-xl overflow-hidden mb-3">
+                <Image
+                    src={product.image}
+                    alt={product.name}
+                    fill
+                    className="object-cover"
+                />
+            </div>
+            <div>
+                <h3 className="text-lg font-semibold text-primary">
+                    {product.name}
+                </h3>
+                <p className="text-sm text-(--color-muted)">
+                    {product.description}
+                </p>
+            </div>
 
-            <p className="text-sm text-gray-600">
-                {item.description}
-            </p>
+            <div className="flex items-center justify-between mt-auto">
+                <span className="text-lg font-bold text-primary">
+                    ${product.price.toLocaleString()}
+                </span>
 
-            <p className="mt-2 font-bold">
-                ${item.price}
-            </p>
-
-            <button
-                onClick={() => addItem(item)}
-                className="mt-3 w-full bg-black text-white py-2 rounded"
-            >
-                Agregar
-            </button>
+                <button
+                    onClick={() => addItem(product)}
+                    className="
+                        bg-secondary
+                        px-4 py-2 rounded-lg
+                        text-sm font-medium
+                        hover:opacity-90
+                        transition
+                    "
+                >
+                    Agregar
+                </button>
+            </div>
         </div>
-    )
+    );
 }
