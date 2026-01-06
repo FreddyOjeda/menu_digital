@@ -1,32 +1,23 @@
-import { CartItem } from "../store/cart.store";
+import { CartItem } from "@/src/store/cart.store";
+import { businessConfig } from "../config/business";
 
-export function buildWhatsAppMessage(
-    items: CartItem[],
-    total: number
-) {
+export function buildWhatsAppMessage(items: CartItem[]) {
     const lines = items.map(
         (item) =>
-            `- ${item.quantity} x ${item.name} — $${(
-                item.price * item.quantity
-            ).toLocaleString()}`
+            `• ${item.quantity} x ${item.name} — $${item.price * item.quantity}`
     );
 
-    return `
-        *NUEVO PEDIDO DESDE MENÚ DIGITAL*
+    const total = items.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+    );
 
-        Pedido realizado desde el catálogo online.
+    return encodeURIComponent(
+        `${businessConfig.whatsapp.messageIntro}
 
-        Detalle del pedido:
-        ${lines.join("\n")}
+${lines.join("\n")}
 
-        TOTAL: $${total.toLocaleString()}
-        `.trim();
-}
-
-export function openWhatsApp(phone: string, message: string) {
-    const encoded = encodeURIComponent(message);
-    window.open(
-        `https://wa.me/${phone}?text=${encoded}`,
-        "_blank"
+Total: $${total.toLocaleString("es-CO")}
+`
     );
 }

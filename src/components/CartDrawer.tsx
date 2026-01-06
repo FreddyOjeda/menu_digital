@@ -3,9 +3,10 @@
 import { useEffect } from "react";
 import { motion, useAnimation } from "framer-motion";
 import { useCartStore } from "@/src/store/cart.store";
-import { buildWhatsAppMessage, openWhatsApp } from "@/src/lib/whatsapp";
+import { buildWhatsAppMessage } from "@/src/lib/whatsapp";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
+import { businessConfig } from "../config/business";
 
 type Props = {
     open: boolean;
@@ -25,6 +26,7 @@ export function CartDrawer({ open, onClose }: Props) {
             controls.start({ y: "100%" });
         }
     }, [open, controls]);
+    const message = buildWhatsAppMessage(items);
 
     return (
         <>
@@ -85,25 +87,19 @@ export function CartDrawer({ open, onClose }: Props) {
                     <span>${total().toLocaleString()}</span>
                 </div>
 
-                <button
-                    onClick={() => {
-                        const message = buildWhatsAppMessage(items, total());
-                        openWhatsApp("573138179248", message);
-                    }}
+                <a
+                    href={`https://wa.me/${businessConfig.whatsapp.phone}?text=${message}`}
+                    target="_blank"
                     className="
-                        mt-4 w-full
-                        bg-green-600
-                        text-white
-                        py-3 rounded-xl
-                        font-semibold
                         flex items-center justify-center gap-2
-                        active:scale-95
-                        transition
+                        bg-green-600 text-white
+                        py-3 rounded-xl font-semibold my-2
+                        active:scale-95 transition
                     "
                 >
                     <FontAwesomeIcon icon={faWhatsapp} size="lg" />
                     Confirmar pedido
-                </button>
+                </a>
             </motion.div>
         </>
     );
